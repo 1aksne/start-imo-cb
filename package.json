@@ -16,5 +16,12 @@
     "frontend/**/*.{json,css,md}": [
       "bash -c 'cd frontend && npx prettier --write \"${@#frontend/}\"' --"
     ]
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit"
   }
 }

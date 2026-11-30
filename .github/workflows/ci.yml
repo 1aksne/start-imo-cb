@@ -84,7 +84,7 @@ jobs:
 
       # Checks that there are no TypeScript typing errors
       - name: Type Check (TypeScript)
-        run: npx tsc --noEmit
+        run: npx next typegen && npx tsc --noEmit
 
       # Run unit test
       - name: Unit test (Vitest)
