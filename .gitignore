@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Builds
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Env vars & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Database
+.supabase/
+*.sqlite
+*.db
+dump.sql
+
+# Test & coverage
+coverage/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Local storage
+uploads/
+tmp/
+temp/
+
+# Logs & debug
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
