@@ -48,6 +48,10 @@ on:
         - name: Type Check (TypeScript)
           run: npx tsc -noEmit
 
+        # Run unit test
+        - name: Unit test (Vitest)
+          run: npm run test --if-present
+
         # Compile application Next.js
         - name: Build app
           run: npm run build
