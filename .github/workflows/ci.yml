@@ -4,8 +4,8 @@ on:
   push:
     branches:
       - main
-    pull_request:
-      branches:
+  pull_request:
+    branches:
       - main
 
 # Auto cancel ongoing execution if you push back commit on the same PR
@@ -18,41 +18,40 @@ jobs:
     name: Database Migrations (PostgreSQL)
     runs-on: ubuntu-latest
 
-  # Tmp base PostgreSQL 
-  services:
-    postgres:
-      image: postgres:15-alpine
-      env:
-        POSTGRES_USER: postgres
-        POSTGRES_PASSWORD: postgres
-        POSTGRES_DB: start_immo_cb_test
-      ports:
-        - 5432:5432
-      options: >-
-        --health-cmd pg_isready
-        --health-interval 10s
-        --health-timeout 5s
-        --health-retries 5
+    # Tmp base PostgreSQL
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: start_immo_cb_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
-  steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Apply SQL migrations from scratch
-      env:
-        PGPASSWORD: postgres
-      run: |
-        if [ -d "supabase/migrations" ] && [ -n "$(ls -A supabase/migrations/*.sql 2>/dev/null)" ]; then
-          echo "Applying migrations from supabase/migrations/..."
-          for file in $(ls supabase/migrations/*.sql | sort); do
-            echo "Running $file"
-            psql -h localhost -U postgres -d start_immo_cb_test -v ON_ERROR_STOP=1 -f "$file"
-          done
-        else
-          echo "No SQL migrations found in supabase/migrations/ yet. Skipping."
-        fi
+      - name: Apply SQL migrations from scratch
+        env:
+          PGPASSWORD: postgres
+        run: |
+          if [ -d "supabase/migrations" ] && [ -n "$(ls -A supabase/migrations/*.sql 2>/dev/null)" ]; then
+            echo "Applying migrations from supabase/migrations/..."
+            for file in $(ls supabase/migrations/*.sql | sort); do
+              echo "Running $file"
+              psql -h localhost -U postgres -d start_immo_cb_test -v ON_ERROR_STOP=1 -f "$file"
+            done
+          else
+            echo "No SQL migrations found in supabase/migrations/ yet. Skipping."
+          fi
 
-jobs:
   quality-and-build:
     name: Lint, TypeCheck & Build
     runs-on: ubuntu-latest
@@ -85,7 +84,7 @@ jobs:
 
       # Checks that there are no TypeScript typing errors
       - name: Type Check (TypeScript)
-        run: npx tsc -noEmit
+        run: npx tsc --noEmit
 
       # Run unit test
       - name: Unit test (Vitest)
