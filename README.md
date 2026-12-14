@@ -12,8 +12,9 @@ to evolve into a SaaS product.
 
 - **Framework:** Next.js (App Router), React, TypeScript
 - **Styling:** Tailwind CSS
-- **Database & Auth (planned):** PostgreSQL via Supabase, Row-Level Security,
-  multi-tenant isolation via `organization_id`
+- **Database, Auth & Storage:** Supabase (PostgreSQL, Row-Level Security,
+  multi-tenant isolation via `organization_id`), EU region
+- **Transactional emails:** Brevo
 - **Testing:** Vitest (unit tests, business calculations) + Playwright
   (end-to-end user flows, desktop and mobile)
 - **CI:** GitHub Actions on every pull request and on `main`
@@ -26,14 +27,16 @@ start-imo-cb/
 ├── .github/              # CI workflow, pull request and issue templates
 ├── .husky/               # Git hooks (pre-commit, commit-msg)
 ├── app/                  # Next.js App Router (pages, layouts, route handlers)
+├── docs/                 # Project documentation (services, environments, decisions)
 ├── e2e/                  # Playwright end-to-end tests
 ├── lib/                  # Shared utilities (unit tests live next to the code)
+├── supabase/             # Supabase local config, migrations and seed data
 ├── .env.example          # Environment variables template (names only, no secrets)
 ├── CONTRIBUTING.md       # Branching strategy and commit conventions
 └── package.json
 ```
 
-New folders (`components/`, `services/`, `supabase/`, …) are added
+New folders (`components/`, `services/`, …) are added
 by the tickets that need them.
 
 ---
@@ -42,6 +45,8 @@ by the tickets that need them.
 
 - **Node.js `>= 22`** (24 LTS recommended, see `.nvmrc`)
 - **npm `>= 10`**
+- **Docker** (Docker Desktop with WSL integration on Windows) for the local
+  Supabase stack
 
 ## Getting Started
 
@@ -50,7 +55,8 @@ git clone git@github.com:1aksne/start-imo-cb.git
 cd start-imo-cb
 npm install                    # also installs the Git hooks
 npx playwright install chromium  # browser for end-to-end tests
-cp .env.example .env.local     # then fill in the values
+npm run db:start               # local Supabase (Docker)
+cp .env.example .env.local     # then fill in the values from `npm run db:status`
 npm run dev                    # http://localhost:3000
 ```
 
@@ -58,14 +64,17 @@ npm run dev                    # http://localhost:3000
 
 Defined in `.env.example`. Real values go in `.env.local`, which is git-ignored.
 
-| Variable                        | Scope       | Description                                          |
-| :------------------------------ | :---------- | :--------------------------------------------------- |
-| `NEXT_PUBLIC_APP_URL`           | Public      | Base URL of the application                          |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Public      | Supabase project URL                                 |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public      | Supabase public API key (protected by RLS)           |
-| `SUPABASE_SERVICE_ROLE_KEY`     | Server-only | Privileged key, bypasses RLS — never sent to browser |
-| `EMAIL_PROVIDER_API_KEY`        | Server-only | Transactional email provider API key                 |
-| `EMAIL_FROM`                    | Server-only | Verified sender address                              |
+| Variable                               | Scope       | Description                                          |
+| :------------------------------------- | :---------- | :--------------------------------------------------- |
+| `NEXT_PUBLIC_APP_URL`                  | Public      | Base URL of the application                          |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Public      | Supabase project URL                                 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public      | Supabase publishable key (access enforced by RLS)    |
+| `SUPABASE_SECRET_KEY`                  | Server-only | Privileged key, bypasses RLS — never sent to browser |
+| `BREVO_API_KEY`                        | Server-only | Brevo transactional email API key                    |
+| `EMAIL_FROM`                           | Server-only | Verified sender address                              |
+
+See [docs/services.md](docs/services.md) for environments (local, staging,
+prod), providers and account ownership.
 
 > **Security rule:** never store secrets, private keys or real tenant data in
 > the repository or in demo environments.
@@ -82,6 +91,10 @@ Defined in `.env.example`. Real values go in `.env.local`, which is git-ignored.
 | `npm run test`         | Run unit tests (Vitest)                    |
 | `npm run test:watch`   | Run unit tests in watch mode               |
 | `npm run test:e2e`     | Run end-to-end tests (Playwright)          |
+| `npm run db:start`     | Start the local Supabase stack (Docker)    |
+| `npm run db:status`    | Show local Supabase URLs and keys          |
+| `npm run db:reset`     | Recreate local DB from migrations + seed   |
+| `npm run db:stop`      | Stop the local Supabase stack              |
 | `npm run format`       | Format all files with Prettier             |
 | `npm run format:check` | Check formatting without writing           |
 
