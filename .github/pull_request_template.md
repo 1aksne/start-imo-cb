@@ -21,6 +21,7 @@
 
 - [ ] `npm run lint` passes
 - [ ] `npm run typecheck` passes
+- [ ] `npm run test` passes
 - [ ] `npm run build` passes
 - [ ] Multi-tenant isolation (`organization_id` / RLS) verified (if applicable)
 - [ ] Unit or E2E tests added/updated and passing (if applicable)
