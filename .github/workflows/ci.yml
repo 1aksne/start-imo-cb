@@ -21,6 +21,10 @@ jobs:
     name: Quality checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Public placeholders so the build can run; no Supabase is reached in this job
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci-placeholder
     steps:
       - uses: actions/checkout@v4
 
@@ -84,6 +88,17 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # Database, Auth and API only (with migrations and demo seed)
+      - name: Start local Supabase
+        run: npx supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      - name: Export Supabase settings
+        run: |
+          npx supabase status -o env > /tmp/supabase.env
+          set -a && . /tmp/supabase.env && set +a
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
