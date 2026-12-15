@@ -3,8 +3,8 @@ import { Suspense } from "react";
 
 import { getCurrentUser } from "@/lib/auth/session";
 
-import { signOutEverywhere } from "./actions";
-import { PasswordChangedNotice } from "./password-changed-notice";
+import { signOutEverywhere } from "@/lib/auth/actions";
+import { StatusNotice } from "./status-notice";
 
 export const metadata: Metadata = { title: "Mon espace — START IMMO CB" };
 
@@ -14,7 +14,7 @@ export default function HomePage() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-8">
       <Suspense>
-        <PasswordChangedNotice />
+        <StatusNotice />
       </Suspense>
       <Suspense fallback={<p>Chargement…</p>}>
         <Welcome />

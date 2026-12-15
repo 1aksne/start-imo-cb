@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import type { Database } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
-import { LOGIN_PATH } from "./routes";
+import { LOGIN_PATH, MFA_ENROLL_PATH, MFA_VERIFY_PATH } from "./routes";
 
 export type MemberRole = Database["public"]["Enums"]["member_role"];
 
@@ -31,13 +31,25 @@ export async function getCurrentUser(): Promise<CurrentUser> {
     redirect(LOGIN_PATH);
   }
 
-  const [{ data: profile }, { data: memberships }] = await Promise.all([
+  const [{ data: profile }, { data: memberships }, { data: aal }] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", claims.sub).maybeSingle(),
     supabase
       .from("memberships")
       .select("role, organization_id, organizations(name)")
       .eq("user_id", claims.sub),
+    supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
   ]);
+
+  // Two-factor authentication: required once enrolled, and mandatory for admins.
+  // The database enforces the same rule (admins need an aal2 session).
+  if (aal?.currentLevel !== "aal2") {
+    if (aal?.nextLevel === "aal2") {
+      redirect(MFA_VERIFY_PATH);
+    }
+    if ((memberships ?? []).some((m) => m.role === "admin")) {
+      redirect(MFA_ENROLL_PATH);
+    }
+  }
 
   return {
     id: claims.sub,

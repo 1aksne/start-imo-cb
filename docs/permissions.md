@@ -42,6 +42,9 @@ tenant is on (current or ended).
 
 Notes:
 
+- An admin signed in with her password only (`aal1`) sees nothing but her own
+  profile and memberships until she enters her 2FA code (see [auth.md](auth.md)).
+
 - New conversations automatically include their creator and every admin.
 - Messages cannot be edited or deleted; the audit log cannot be changed at all.
 - `notes` columns of tenant profiles, leases, properties and payments are

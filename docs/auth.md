@@ -36,6 +36,32 @@ opened in another browser than the one used for the request.
 
 Locally, e-mails are caught by Mailpit: http://127.0.0.1:54324.
 
+## Two-factor authentication (2FA)
+
+TOTP codes from an authenticator app (Google Authenticator, Microsoft
+Authenticator…), via Supabase Auth MFA.
+
+- **Mandatory for admins.** After the password, an admin without 2FA is sent to
+  `/double-authentification/activer` (QR code + manual key, confirmed by a first
+  code). An admin with 2FA is sent to `/double-authentification` at every login.
+- **Enforced by the database too**: admin rights require an `aal2` session, and
+  an admin account in `aal1` can read nothing but its own profile and
+  memberships (restrictive policies "admins need 2FA"). A stolen password alone
+  gives no access to management data, even through the API.
+- Tenants are not asked for 2FA. If an account has 2FA enabled, the code is
+  required before changing the password after a reset.
+- Codes: 6 digits, valid 30 seconds; repeated wrong codes are rate limited by
+  Supabase Auth.
+
+### Lost phone (admin)
+
+There is no self-service recovery, on purpose. The project owner, after
+checking the admin's identity by another channel:
+
+1. Supabase Dashboard → Authentication → Users → the admin's account.
+2. Delete her authenticator factor ("MFA factors").
+3. At her next login, she is asked to enable 2FA again with her new phone.
+
 ## Security policy
 
 | Topic             | Policy                                                                                            |
@@ -47,6 +73,7 @@ Locally, e-mails are caught by Mailpit: http://127.0.0.1:54324.
 | Access token      | 1 hour, refreshed automatically (refresh tokens rotate, reuse detected)                           |
 | Session lifetime  | Signed out after **12 h of inactivity**, and in any case after **7 days**                         |
 | Reset links       | Valid **30 minutes**, single use; at most one reset e-mail per minute per account                 |
+| Two-factor auth   | Mandatory for admins (TOTP), checked by the app and by RLS                                        |
 | Sign out          | "Se déconnecter" (this device) and "Se déconnecter de tous les appareils" (revokes every session) |
 
 Local values live in `supabase/config.jsonc` (`auth` section).
@@ -70,6 +97,7 @@ each cloud project (Dashboard → Authentication):
   `supabase/templates/password_changed.html`.
 - **Providers → Email**: email OTP expiration 1800 s; minimum interval between
   e-mails 60 s.
+- **Multi-Factor**: "Authenticator app (TOTP)" enabled (default on cloud projects).
 - **SMTP**: until the SCI's Brevo account exists, cloud projects use Supabase's
   built-in sender (a few e-mails per hour only, fine for testing).
 

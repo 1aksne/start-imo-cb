@@ -6,7 +6,7 @@
 -- 01 99 00 xx xx). Never put real people, IDs, leases or bank data here.
 --
 -- Demo accounts (password for all: demo-password):
---   gerante@demo.test   admin   (SCI manager)
+--   gerante@demo.test   admin   (SCI manager, 2FA enabled at first login)
 --   camille@demo.test   tenant  (shared lease, apartment A1)
 --   alex@demo.test      tenant  (furnished apartment A2 + parking P1)
 --   sam@demo.test       tenant  (furnished studio B1, late on payments)

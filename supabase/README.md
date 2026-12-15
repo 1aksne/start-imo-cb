@@ -18,10 +18,14 @@ Demo accounts (local only, password `demo-password`):
 
 | E-mail              | Role   | Scenario                                     |
 | ------------------- | ------ | -------------------------------------------- |
-| `gerante@demo.test` | admin  | SCI manager                                  |
+| `gerante@demo.test` | admin  | SCI manager (2FA set up at first login)      |
 | `camille@demo.test` | tenant | Shared lease on A1, December partially paid  |
 | `alex@demo.test`    | tenant | Furnished A2 + parking P1, December not paid |
 | `sam@demo.test`     | tenant | Studio B1, arrears on November and December  |
+
+The manager account requires two-factor authentication: at first login, scan
+the QR code with an authenticator app. `npm run db:reset` (or an E2E run)
+removes her 2FA again.
 
 All data is fictitious (`.test` e-mails, fiction-range phone numbers). Never add
 real names, identity documents, leases or bank details to the seed. The seed is
