@@ -17,6 +17,25 @@ Supabase Auth (e-mail + password) with cookie sessions handled by `@supabase/ssr
 After login, the `next` parameter is only followed if it is an in-app path
 (`safeRedirectPath`), to prevent open redirects.
 
+## Password reset
+
+1. `/mot-de-passe-oublie`: the user enters his e-mail. The answer is the same
+   whether an account exists or not.
+2. Supabase sends the **recovery** e-mail
+   ([`supabase/templates/recovery.html`](../supabase/templates/recovery.html)) with a
+   link to `/auth/confirm?token_hash=…&type=recovery`.
+3. `/auth/confirm` verifies the one-time token on the server (`verifyOtp`) and
+   opens a session, then redirects to `/nouveau-mot-de-passe`. An invalid,
+   expired or already used link leads back to the request page with a message.
+4. `/nouveau-mot-de-passe` (private) sets the new password, then **signs out
+   every other session**. Supabase sends a "password changed" notification
+   ([`password_changed.html`](../supabase/templates/password_changed.html)).
+
+The token-hash link is verified server side, so it works even if the e-mail is
+opened in another browser than the one used for the request.
+
+Locally, e-mails are caught by Mailpit: http://127.0.0.1:54324.
+
 ## Security policy
 
 | Topic             | Policy                                                                                            |
@@ -27,6 +46,7 @@ After login, the `next` parameter is only followed if it is an in-app path
 | Login attempts    | Limited by Supabase Auth: 30 sign-in attempts per 5 minutes per IP address, then HTTP 429         |
 | Access token      | 1 hour, refreshed automatically (refresh tokens rotate, reuse detected)                           |
 | Session lifetime  | Signed out after **12 h of inactivity**, and in any case after **7 days**                         |
+| Reset links       | Valid **30 minutes**, single use; at most one reset e-mail per minute per account                 |
 | Sign out          | "Se déconnecter" (this device) and "Se déconnecter de tous les appareils" (revokes every session) |
 
 Local values live in `supabase/config.jsonc` (`auth` section).
@@ -43,6 +63,15 @@ each cloud project (Dashboard → Authentication):
   Supabase **Pro** plan; on the free plan only the 1 h token + refresh applies.
 - **URL Configuration**: Site URL = the app URL of the environment, and add it
   (with `/**`) to the redirect URLs.
+- **Emails → Templates → Reset password**: subject and body from
+  `supabase/templates/recovery.html` (the link must use `{{ .TokenHash }}`, not
+  `{{ .ConfirmationURL }}`).
+- **Emails → Notifications**: enable "Password changed" with
+  `supabase/templates/password_changed.html`.
+- **Providers → Email**: email OTP expiration 1800 s; minimum interval between
+  e-mails 60 s.
+- **SMTP**: until the SCI's Brevo account exists, cloud projects use Supabase's
+  built-in sender (a few e-mails per hour only, fine for testing).
 
 ## Demo accounts
 
