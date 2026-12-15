@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
+
+import { FORGOT_PASSWORD_PATH } from "@/lib/auth/routes";
 
 import { LoginForm } from "./login-form";
 
@@ -13,6 +16,12 @@ export default function LoginPage() {
         <Suspense>
           <LoginForm />
         </Suspense>
+        <Link
+          href={FORGOT_PASSWORD_PATH}
+          className="mt-4 inline-block text-sm underline underline-offset-4"
+        >
+          Mot de passe oublié ?
+        </Link>
       </div>
     </main>
   );

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/session";
 
 import { signOutEverywhere } from "./actions";
+import { PasswordChangedNotice } from "./password-changed-notice";
 
 export const metadata: Metadata = { title: "Mon espace — START IMMO CB" };
 
@@ -12,6 +13,9 @@ const ROLE_LABELS = { admin: "Gérante", tenant: "Locataire" } as const;
 export default function HomePage() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-8">
+      <Suspense>
+        <PasswordChangedNotice />
+      </Suspense>
       <Suspense fallback={<p>Chargement…</p>}>
         <Welcome />
       </Suspense>

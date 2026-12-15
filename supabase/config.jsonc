@@ -266,11 +266,12 @@
       // they signed in with a one-time password, magic link, or recovery link.
       // "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-      "max_frequency": "1s",
+      "max_frequency": "60s",
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
-      "otp_expiry": 3600,
+      // 30 minutes: also the validity of password reset links.
+      "otp_expiry": 1800,
 
       // Use a production-ready SMTP server
       // "smtp": {
@@ -283,22 +284,21 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // E-mail templates (copy the same content into each cloud project, see docs/auth.md)
+      "template": {
+        "recovery": {
+          "subject": "Réinitialisation de votre mot de passe START IMMO CB",
+          "content_path": "./supabase/templates/recovery.html",
+        },
+      },
 
-      // Uncomment to customize notification email template
-      // "notification": {
-      //   "password_changed": {
-      //     "enabled": true,
-      //     "subject": "Your password has been changed",
-      //     "content_path": "./supabase/templates/password_changed_notification.html"
-      //   }
-      // },
+      "notification": {
+        "password_changed": {
+          "enabled": true,
+          "subject": "Votre mot de passe START IMMO CB a été modifié",
+          "content_path": "./supabase/templates/password_changed.html",
+        },
+      },
     },
 
     "sms": {
