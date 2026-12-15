@@ -30,7 +30,8 @@ start-imo-cb/
 ├── docs/                 # Project documentation (services, environments, decisions)
 ├── e2e/                  # Playwright end-to-end tests
 ├── lib/                  # Shared utilities (unit tests live next to the code)
-├── supabase/             # Supabase local config, migrations and seed data
+├── proxy.ts              # Session refresh + redirect of signed-out visitors
+├── supabase/             # Supabase local config, migrations, seed data and DB tests
 ├── .env.example          # Environment variables template (names only, no secrets)
 ├── CONTRIBUTING.md       # Branching strategy and commit conventions
 └── package.json
@@ -76,7 +77,8 @@ Defined in `.env.example`. Real values go in `.env.local`, which is git-ignored.
 See [docs/services.md](docs/services.md) for environments (local, staging,
 prod), providers and account ownership, and
 [docs/data-model.md](docs/data-model.md) for the database schema diagram, and
-[docs/permissions.md](docs/permissions.md) for roles and data access rules.
+[docs/permissions.md](docs/permissions.md) for roles and data access rules, and
+[docs/auth.md](docs/auth.md) for authentication and session policy.
 
 > **Security rule:** never store secrets, private keys or real tenant data in
 > the repository or in demo environments.
@@ -97,6 +99,7 @@ prod), providers and account ownership, and
 | `npm run db:start`     | Start the local Supabase stack (Docker)    |
 | `npm run db:status`    | Show local Supabase URLs and keys          |
 | `npm run db:reset`     | Recreate local DB from migrations + seed   |
+| `npm run db:types`     | Regenerate TypeScript types from the DB    |
 | `npm run db:stop`      | Stop the local Supabase stack              |
 | `npm run format`       | Format all files with Prettier             |
 | `npm run format:check` | Check formatting without writing           |
