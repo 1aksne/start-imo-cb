@@ -74,7 +74,8 @@ Defined in `.env.example`. Real values go in `.env.local`, which is git-ignored.
 | `EMAIL_FROM`                           | Server-only | Verified sender address                              |
 
 See [docs/services.md](docs/services.md) for environments (local, staging,
-prod), providers and account ownership.
+prod), providers and account ownership, and
+[docs/data-model.md](docs/data-model.md) for the database schema diagram.
 
 > **Security rule:** never store secrets, private keys or real tenant data in
 > the repository or in demo environments.
