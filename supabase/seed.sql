@@ -192,9 +192,15 @@ insert into public.expenses (organization_id, property_id, unit_id, category, la
 insert into public.conversations (id, organization_id, subject, lease_id, created_by)
 values ('80000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Fuite sous l''évier', 'f0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002');
 
-insert into public.conversation_participants (conversation_id, user_id, organization_id, last_read_at) values
-  ('80000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', '2026-12-01 10:00+01'),
-  ('80000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', '2026-12-03 18:00+01');
+-- Participants (creator + admins) are added by trigger; set their read marker
+update public.conversation_participants cp
+set last_read_at = v.last_read_at
+from (values
+  ('a0000000-0000-4000-8000-000000000001'::uuid, '2026-12-01 10:00+01'::timestamptz),
+  ('a0000000-0000-4000-8000-000000000002'::uuid, '2026-12-03 18:00+01'::timestamptz)
+) as v (user_id, last_read_at)
+where cp.conversation_id = '80000000-0000-4000-8000-000000000001'
+  and cp.user_id = v.user_id;
 
 insert into public.messages (organization_id, conversation_id, sender_id, body, created_at) values
   ('b0000000-0000-4000-8000-000000000001', '80000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002', 'Bonjour, il y a une petite fuite sous l''évier de la cuisine.', '2026-12-01 09:12+01'),

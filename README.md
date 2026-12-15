@@ -75,7 +75,8 @@ Defined in `.env.example`. Real values go in `.env.local`, which is git-ignored.
 
 See [docs/services.md](docs/services.md) for environments (local, staging,
 prod), providers and account ownership, and
-[docs/data-model.md](docs/data-model.md) for the database schema diagram.
+[docs/data-model.md](docs/data-model.md) for the database schema diagram, and
+[docs/permissions.md](docs/permissions.md) for roles and data access rules.
 
 > **Security rule:** never store secrets, private keys or real tenant data in
 > the repository or in demo environments.
@@ -92,6 +93,7 @@ prod), providers and account ownership, and
 | `npm run test`         | Run unit tests (Vitest)                    |
 | `npm run test:watch`   | Run unit tests in watch mode               |
 | `npm run test:e2e`     | Run end-to-end tests (Playwright)          |
+| `npm run test:db`      | Run database tests (pgTAP, RLS isolation)  |
 | `npm run db:start`     | Start the local Supabase stack (Docker)    |
 | `npm run db:status`    | Show local Supabase URLs and keys          |
 | `npm run db:reset`     | Recreate local DB from migrations + seed   |
@@ -104,9 +106,11 @@ prod), providers and account ownership, and
 `.github/workflows/ci.yml` runs on every pull request and on `main`:
 
 1. **Quality checks** — format, lint, typecheck, unit tests, build
-2. **E2E tests** — Playwright against the production build (desktop + mobile)
+2. **Database tests** — applies migrations + seed, lints the schema, runs
+   pgTAP tests (RLS isolation)
+3. **E2E tests** — Playwright against the production build (desktop + mobile)
 
-Both jobs are required to merge into `main`.
+All jobs are required to merge into `main`.
 
 ## Contributing
 

@@ -13,8 +13,8 @@ This diagram shows tables, keys and relations; see the migrations for every colu
   events (`created_at`, `updated_at`, `read_at`...).
 - **History**: rows referenced by leases, charges or payments cannot be deleted
   (`on delete restrict`); a rent charge is cancelled with `cancelled_at`, not deleted.
-- **Security**: Row Level Security is enabled on every table. Access policies are added in the
-  RLS ticket; until then, nothing is readable through the API.
+- **Security**: Row Level Security is enabled on every table; see
+  [permissions.md](permissions.md) for who can read and write what.
 
 ## Diagram
 
