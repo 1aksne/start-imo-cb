@@ -10,7 +10,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(75);
+select plan(85);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (inserted as postgres, RLS bypassed)
@@ -325,11 +325,39 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------
+-- Admin A without 2FA (aal1): only her own profile and memberships
+-- ---------------------------------------------------------------------------
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
+
+select is((select count(*)::int from public.memberships), 1, 'admin aal1: sees only her own membership');
+select results_eq(
+  $$ select full_name from public.profiles $$,
+  $$ values ('Admin A'::text) $$,
+  'admin aal1: sees only her own profile'
+);
+select is((select count(*)::int from public.organizations), 0, 'admin aal1: no organization data');
+select is((select count(*)::int from public.properties), 0, 'admin aal1: no properties');
+select is((select count(*)::int from public.leases), 0, 'admin aal1: no leases');
+select is((select count(*)::int from public.payments), 0, 'admin aal1: no payments');
+select is((select count(*)::int from public.conversations), 0, 'admin aal1: no conversations');
+select is((select count(*)::int from public.messages), 0, 'admin aal1: no messages, even as participant');
+select is((select count(*)::int from public.audit_logs), 0, 'admin aal1: no audit log');
+select throws_ok(
+  $$ insert into public.properties (organization_id, name, address_line1, postal_code, city)
+     values ('22222222-0000-4000-8000-00000000000a', 'No 2FA', '1 rue', '75001', 'Paris') $$,
+  '42501', null, 'admin aal1: cannot create a property'
+);
+
+reset role;
+
+-- ---------------------------------------------------------------------------
 -- Admin A: full access to SCI A, nothing from SCI B
 -- ---------------------------------------------------------------------------
 
 set local role authenticated;
-set local request.jwt.claims = '{"sub":"11111111-0000-4000-8000-000000000001","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"11111111-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
 
 select is((select count(*)::int from public.organizations), 1, 'admin: sees only her organization');
 select is((select count(*)::int from public.memberships), 3, 'admin: sees all members of her organization');
@@ -385,7 +413,7 @@ select is(
 -- ---------------------------------------------------------------------------
 
 set local role authenticated;
-set local request.jwt.claims = '{"sub":"11111111-0000-4000-8000-000000000004","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"11111111-0000-4000-8000-000000000004","role":"authenticated","aal":"aal2"}';
 
 select is((select count(*)::int from public.leases), 1, 'admin B: sees only SCI B leases');
 select is(

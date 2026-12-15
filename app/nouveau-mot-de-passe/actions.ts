@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 
-import { HOME_PATH, LOGIN_PATH } from "@/lib/auth/routes";
+import { HOME_PATH, LOGIN_PATH, MFA_VERIFY_PATH, NEW_PASSWORD_PATH } from "@/lib/auth/routes";
 import { createClient } from "@/lib/supabase/server";
 
 export type NewPasswordState = { error: string | null };
@@ -27,6 +27,12 @@ export async function updatePassword(
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims?.sub) {
     redirect(LOGIN_PATH);
+  }
+
+  // An account protected by 2FA must enter its code before changing the password.
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.currentLevel !== "aal2" && aal?.nextLevel === "aal2") {
+    redirect(`${MFA_VERIFY_PATH}?next=${encodeURIComponent(NEW_PASSWORD_PATH)}`);
   }
 
   const { error } = await supabase.auth.updateUser({ password });

@@ -5,6 +5,8 @@ export const LOGIN_PATH = "/connexion";
 export const HOME_PATH = "/espace";
 export const FORGOT_PASSWORD_PATH = "/mot-de-passe-oublie";
 export const NEW_PASSWORD_PATH = "/nouveau-mot-de-passe";
+export const MFA_VERIFY_PATH = "/double-authentification";
+export const MFA_ENROLL_PATH = "/double-authentification/activer";
 
 export function isPublicPath(pathname: string): boolean {
   return (PUBLIC_PATHS as readonly string[]).includes(pathname);

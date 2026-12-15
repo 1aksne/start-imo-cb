@@ -1,4 +1,4 @@
-import { signOut } from "./actions";
+import { signOut } from "@/lib/auth/actions";
 
 export default function PrivateLayout({ children }: LayoutProps<"/espace">) {
   return (

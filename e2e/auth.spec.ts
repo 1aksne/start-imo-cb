@@ -26,13 +26,12 @@ test("a wrong password gives no access", async ({ page }) => {
   await expect(page).toHaveURL(/\/connexion/);
 });
 
-test("the manager signs in, then signs out", async ({ page }) => {
+test("a tenant signs in, then signs out", async ({ page }) => {
   await page.goto("/espace");
-  await login(page, ADMIN);
+  await login(page, TENANT);
 
   await expect(page).toHaveURL(/\/espace$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bonjour Claire Démo");
-  await expect(page.getByText("Gérante — SCI Démo")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bonjour Sam Essai");
 
   // A signed-in user does not see the login page again
   await page.goto("/connexion");
@@ -43,6 +42,15 @@ test("the manager signs in, then signs out", async ({ page }) => {
 
   await page.goto("/espace");
   await expect(page).toHaveURL(/\/connexion/);
+});
+
+test("the manager's password alone does not open her space", async ({ page }) => {
+  await page.goto("/connexion");
+  await login(page, ADMIN);
+  // 2FA enrollment or verification, depending on the run (see mfa.spec.ts)
+  await expect(page).toHaveURL(/\/double-authentification/);
+  await page.goto("/espace");
+  await expect(page).toHaveURL(/\/double-authentification/);
 });
 
 test("a tenant sees his tenant role", async ({ page }) => {
